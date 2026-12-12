@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#9e2a2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dimsum Prabu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%239e2a2b'/%3E%3Ctext x='96' y='112' font-size='64' font-family='Arial, sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EDP%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%239e2a2b'/%3E%3Ctext x='96' y='112' font-size='64' font-family='Arial, sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EDP%3C/text%3E%3C/svg%3E" />
+  <title>Dimsum Prabu — Inventory Gudang</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-alt: #faf8f5;
+      --border: #e5dfd5;
+      --text: #1f1c18;
+      --muted: #6b6359;
+      --accent: #9e2a2b;
+      --accent-hover: #7f2021;
+      --ok-bg: #eaf7ee;
+      --ok-text: #1b6b38;
+      --warn-bg: #fff6e5;
+      --warn-text: #9a5b00;
+      --bad-bg: #fdecec;
+      --bad-text: #a61b1b;
+      --info-bg: #eef4ff;
+      --info-text: #1d4ed8;
+      --shadow: 0 2px 10px rgba(31, 28, 24, 0.05);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input { font: inherit; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { border-color: #f3c4c4; color: var(--bad-text); background: #fffafa; }
+    .btn-danger:hover { background: var(--bad-bg); }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { margin: 0; font-size: 1.05rem; }
+    .card-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; }
+
+    .sync-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .sync-panel { grid-template-columns: 1fr; }
+    }
+
+    .summary-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 2px; }
+
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-name { font-weight: 700; font-size: 1.02rem; }
+    .sisa-big { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+    .sisa-unit { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad-text); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 10px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+    }
+
+    .mini-stats span { color: var(--muted); }
+    .mini-stats strong { float: right; }
+
+    .min-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .min-row input {
+      width: 76px;
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: right;
+      font-size: 0.82rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+    .field input, .field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: 2px solid rgba(158, 42, 43, 0.2);
+      border-color: var(--accent);
+    }
+
+    .staff-helper { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .two-col .card { margin-bottom: 0; }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+    }
+
+    tr:hover td { background: #fcfbf9; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.88rem; }
+    .note-text { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .status-msg { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Dimsum Prabu — Inventory Gudang</h1>
+        <p>Layar utama HP (PWA), sinkronisasi Google Sheets (Multi-HP), sisa stok terpadu, dan opname</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btnInstallApp" style="display:none;">Pasang ke Layar Utama</button>
+        <button type="button" class="btn" id="btnSyncNow">Sinkronkan Sheets</button>
+        <button type="button" class="btn" id="btnExportCsv">Export CSV</button>
+        <button type="button" class="btn btn-danger" id="btnResetAll">Reset Semua Data (Ke 0)</button>
+      </div>
+    </header>
+
+    <!-- KONEKSI GOOGLE SHEETS -->
+    <section class="card" aria-label="Koneksi Google Sheets">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Koneksi Google Sheets (Sinkron Antar-HP)</h2>
+          <p class="card-sub">Tempelkan Web App URL dari Google Apps Script agar data tersimpan di Spreadsheet dan terbaca di banyak HP</p>
+        </div>
+        <span class="badge badge-warn" id="connBadge">Mode Lokal (Belum Terhubung Sheets)</span>
+      </div>
+
+      <div class="sync-panel">
+        <div class="field">
+          <label for="apiUrlInput">Google Apps Script Web App URL</label>
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btnSaveApiUrl">Simpan & Tarik Data</button>
+        </div>
+      </div>
+      <div class="status-msg" id="syncStatusText">Status: memakai penyimpanan lokal browser. Isi Web App URL untuk sinkronisasi Google Sheets.</div>
+    </section>
+
+    <!-- 1. LAPORAN SISA STOK TERPADU -->
+    <section class="card" aria-label="Laporan Sisa Stok Terpadu">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Laporan Sisa Stok Terpadu</h2>
+          <p class="card-sub">Satu papan pantau untuk seluruh stok layak pakai di gudang (Dimsum Ori, Dimsum Goreng, Risol)</p>
+        </div>
+        <span class="badge badge-info" id="lastUpdateLabel">Terakhir update: -</span>
+      </div>
+
+      <div class="summary-top" id="globalSummary"></div>
+      <div class="stock-grid" id="productStockGrid"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produk</th>
+              <th class="num">Stok Awal</th>
+              <th class="num">Masuk Baru</th>
+              <th class="num">Retur / Balikan</th>
+              <th class="num">Keluar Karyawan</th>
+              <th class="num">Rusak / Reject</th>
+              <th class="num">Sisa Layak Pakai</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="unifiedTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. FORM INPUT KELUAR / MASUK BARANG -->
+    <section class="card" aria-label="Catat Keluar Masuk Barang">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Catat Mutasi Barang Gudang</h2>
+          <p class="card-sub">Catat barang masuk, retur/balikan, pengambilan karyawan lengkap dengan jam, atau barang rusak/reject</p>
+        </div>
+      </div>
+
+      <form id="mutationForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="mutDate">Tanggal</label>
+            <input type="date" id="mutDate" required />
+          </div>
+
+          <div class="field">
+            <label for="mutTime">Jam</label>
+            <input type="time" id="mutTime" step="60" required />
+          </div>
+
+          <div class="field">
+            <label for="mutStaff">Nama Karyawan</label>
+            <input type="text" id="mutStaff" list="staffDatalist" placeholder="Pilih atau ketik nama" required />
+            <datalist id="staffDatalist"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="mutType">Jenis Mutasi</label>
+            <select id="mutType" required>
+              <option value="MASUK_BARU">Masuk - Stok Baru</option>
+              <option value="MASUK_RETUR">Masuk - Retur / Balikan</option>
+              <option value="KELUAR_KARYAWAN" selected>Keluar - Diambil Karyawan</option>
+              <option value="KELUAR_RUSAK">Keluar - Rusak / Reject</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mutItem">Item Produk</label>
+            <select id="mutItem" required>
+              <option value="Dimsum Ori">Dimsum Ori</option>
+              <option value="Dimsum Goreng">Dimsum Goreng</option>
+              <option value="Risol">Risol</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mutQty">Jumlah (pcs)</label>
+            <input type="number" id="mutQty" min="1" step="1" placeholder="0" required />
+          </div>
+
+          <div class="field">
+            <label for="mutNote">Catatan (Opsional)</label>
+            <input type="text" id="mutNote" placeholder="Contoh: ke outlet pagi / kemasan sobek" />
+          </div>
+
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn btn-primary">Simpan Catatan</button>
+          </div>
+        </div>
+
+        <div class="staff-helper" id="quickStaffChips"></div>
+      </form>
+    </section>
+
+    <!-- 3. OPNAME / PENGECEKAN STOK & REKAP PENGAMBILAN KARYAWAN -->
+    <div class="two-col">
+      <section class="card" aria-label="Pengecekan Opname Stok">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pengecekan / Opname Stok Gudang</h2>
+            <p class="card-sub">Bandingkan sisa stok tercatat dengan hitung fisik di gudang</p>
+          </div>
+        </div>
+
+        <form id="opnameForm" class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 12px;">
+          <div class="field">
+            <label for="opDate">Tanggal</label>
+            <input type="date" id="opDate" required />
+          </div>
+          <div class="field">
+            <label for="opTime">Jam</label>
+            <input type="time" id="opTime" required />
+          </div>
+          <div class="field">
+            <label for="opStaff">Petugas Cek</label>
+            <input type="text" id="opStaff" list="staffDatalist" placeholder="Nama petugas" required />
+          </div>
+          <div class="field">
+            <label for="opItem">Item</label>
+            <select id="opItem">
+              <option value="Dimsum Ori">Dimsum Ori</option>
+              <option value="Dimsum Goreng">Dimsum Goreng</option>
+              <option value="Risol">Risol</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="opPhysical">Stok Fisik (pcs)</label>
+            <input type="number" id="opPhysical" min="0" step="1" placeholder="0" required />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn btn-primary">Catat Opname</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Item</th>
+                <th class="num">Sistem</th>
+                <th class="num">Fisik</th>
+                <th class="num">Selisih</th>
+                <th>Petugas</th>
+              </tr>
+            </thead>
+            <tbody id="opnameTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Rekap Pengambilan per Karyawan">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Rekap Pengambilan per Karyawan</h2>
+            <p class="card-sub">Ringkasan jumlah item yang diambil karyawan (berdasarkan filter tanggal jika aktif)</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Karyawan</th>
+                <th class="num">Dimsum Ori</th>
+                <th class="num">Dimsum Goreng</th>
+                <th class="num">Risol</th>
+                <th class="num">Total Keluar</th>
+              </tr>
+            </thead>
+            <tbody id="staffSummaryBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. RIWAYAT KELUAR MASUK & FILTER -->
+    <section class="card" aria-label="Riwayat Keluar Masuk Barang">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Riwayat Keluar-Masuk Barang</h2>
+          <p class="card-sub">Telusuri mutasi barang berdasarkan tanggal, karyawan, jenis mutasi, atau item</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnClearFilter">Reset Filter</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label for="filterFrom">Dari Tanggal</label>
+          <input type="date" id="filterFrom" />
+        </div>
+        <div class="field">
+          <label for="filterTo">Sampai Tanggal</label>
+          <input type="date" id="filterTo" />
+        </div>
+        <div class="field">
+          <label for="filterStaff">Karyawan</label>
+          <select id="filterStaff">
+            <option value="">Semua Karyawan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterType">Jenis Mutasi</label>
+          <select id="filterType">
+            <option value="">Semua Jenis</option>
+            <option value="MASUK_BARU">Masuk - Stok Baru</option>
+            <option value="MASUK_RETUR">Masuk - Retur / Balikan</option>
+            <option value="KELUAR_KARYAWAN">Keluar - Diambil Karyawan</option>
+            <option value="KELUAR_RUSAK">Keluar - Rusak / Reject</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterItem">Item</label>
+          <select id="filterItem">
+            <option value="">Semua Item</option>
+            <option value="Dimsum Ori">Dimsum Ori</option>
+            <option value="Dimsum Goreng">Dimsum Goreng</option>
+            <option value="Risol">Risol</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jam</th>
+              <th>Karyawan</th>
+              <th>Jenis Mutasi</th>
+              <th>Item</th>
+              <th class="num">Jumlah</th>
+              <th>Catatan</th>
+              <th class="num">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = "";
+    const STORAGE_KEY = "dimsum_prabu_gudang_v2_sheets";
+    const API_URL_KEY = "dimsum_prabu_sheets_api_url";
+    const ITEMS = ["Dimsum Ori", "Dimsum Goreng", "Risol"];
+
+    const TYPE_META = {
+      MASUK_BARU: { label: "Masuk - Stok Baru", sign: 1, badge: "badge-ok" },
+      MASUK_RETUR: { label: "Masuk - Retur / Balikan", sign: 1, badge: "badge-info" },
+      KELUAR_KARYAWAN: { label: "Keluar - Diambil Karyawan", sign: -1, badge: "badge-warn" },
+      KELUAR_RUSAK: { label: "Keluar - Rusak / Reject", sign: -1, badge: "badge-bad" }
+    };
+
+    function getZeroState() {
+      return {
+        openingStock: { "Dimsum Ori": 0, "Dimsum Goreng": 0, "Risol": 0 },
+        minStock: { "Dimsum Ori": 0, "Dimsum Goreng": 0, "Risol": 0 },
+        mutations: [],
+        opnames: [],
+        staffList: [],
+        updatedAt: null
+      };
+    }
+
+    function getApiUrl() {
+      return (localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL || "").trim();
+    }
+
+    function setApiUrl(url) {
+      localStorage.setItem(API_URL_KEY, (url || "").trim());
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getZeroState();
+        const parsed = JSON.parse(raw);
+        const zero = getZeroState();
+        return {
+          openingStock: { ...zero.openingStock, ...(parsed.openingStock || {}) },
+          minStock: { ...zero.minStock, ...(parsed.minStock || {}) },
+          mutations: Array.isArray(parsed.mutations) ? parsed.mutations : [],
+          opnames: Array.isArray(parsed.opnames) ? parsed.opnames : [],
+          staffList: Array.isArray(parsed.staffList) ? parsed.staffList : [],
+          updatedAt: parsed.updatedAt || null
+        };
+      } catch (e) {
+        return getZeroState();
+      }
+    }
+
+    function saveStateLocal(touchTime = true) {
+      if (touchTime) state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setSyncStatus(msg, isConnected = false, isError = false) {
+      document.getElementById("syncStatusText").textContent = msg;
+      const badge = document.getElementById("connBadge");
+      if (isError) {
+        badge.textContent = "Gagal Sinkron (Pakai Cache Lokal)";
+        badge.className = "badge badge-bad";
+      } else if (isConnected) {
+        badge.textContent = "Terhubung Google Sheets";
+        badge.className = "badge badge-ok";
+      } else {
+        badge.textContent = "Mode Lokal (Belum Terhubung Sheets)";
+        badge.className = "badge badge-warn";
+      }
+    }
+
+    async function pullFromSheets() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        setSyncStatus("Status: memakai penyimpanan lokal browser. Isi Web App URL untuk sinkronisasi Google Sheets.", false, false);
+        return;
+      }
+      try {
+        setSyncStatus("Status: menarik data terbaru dari Google Sheets...", true, false);
+        const res = await fetch(apiUrl + (apiUrl.includes("?") ? "&" : "?") + "action=get&_t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && data.ok && data.state) {
+          const zero = getZeroState();
+          state = {
+            openingStock: { ...zero.openingStock, ...(data.state.openingStock || {}) },
+            minStock: { ...zero.minStock, ...(data.state.minStock || {}) },
+            mutations: Array.isArray(data.state.mutations) ? data.state.mutations : [],
+            opnames: Array.isArray(data.state.opnames) ? data.state.opnames : [],
+            staffList: Array.isArray(data.state.staffList) ? data.state.staffList : [],
+            updatedAt: data.state.updatedAt || new Date().toISOString()
+          };
+          saveStateLocal(false);
+          renderAll();
+          setSyncStatus("Status: tersinkron dengan Google Sheets (" + new Date().toLocaleTimeString("id-ID") + ").", true, false);
+        } else {
+          throw new Error(data.error || "Format respons tidak valid");
+        }
+      } catch (err) {
+        setSyncStatus("Status: gagal menarik data dari Sheets (" + err.message + "). Data lokal tetap tampil.", false, true);
+      }
+    }
+
+    async function pushToSheets(action, payload = {}) {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) return;
+      try {
+        setSyncStatus("Status: mengirim perubahan ke Google Sheets...", true, false);
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, payload, state })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Gagal menyimpan di Apps Script");
+        await pullFromSheets();
+      } catch (err) {
+        setSyncStatus("Status: tersimpan lokal, tetapi gagal kirim ke Sheets (" + err.message + "). Klik Sinkronkan Sheets.", false, true);
+      }
+    }
+
+    function todayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function nowTimeStr() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      return `${h}:${min}`;
+    }
+
+    function formatDateTimeLabel(iso) {
+      if (!iso) return "Terakhir update: - (Semua 0)";
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return "Terakhir update: -";
+      return "Terakhir update: " + dt.toLocaleString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function computeStockSummary() {
+      const summary = {};
+      ITEMS.forEach((item) => {
+        summary[item] = {
+          opening: Number(state.openingStock[item] || 0),
+          masukBaru: 0,
+          masukRetur: 0,
+          keluarKaryawan: 0,
+          keluarRusak: 0,
+          sisa: Number(state.openingStock[item] || 0)
+        };
+      });
+
+      state.mutations.forEach((m) => {
+        if (!summary[m.item]) return;
+        const qty = Number(m.qty || 0);
+        if (m.type === "MASUK_BARU") {
+          summary[m.item].masukBaru += qty;
+          summary[m.item].sisa += qty;
+        } else if (m.type === "MASUK_RETUR") {
+          summary[m.item].masukRetur += qty;
+          summary[m.item].sisa += qty;
+        } else if (m.type === "KELUAR_KARYAWAN") {
+          summary[m.item].keluarKaryawan += qty;
+          summary[m.item].sisa -= qty;
+        } else if (m.type === "KELUAR_RUSAK") {
+          summary[m.item].keluarRusak += qty;
+          summary[m.item].sisa -= qty;
+        }
+      });
+
+      return summary;
+    }
+
+    function getStockStatus(sisa, minVal) {
+      if (sisa <= 0) return { label: sisa < 0 ? "Minus / Selisih" : "Kosong (0)", cls: "badge-bad" };
+      if (minVal > 0 && sisa <= minVal) return { label: "Menipis", cls: "badge-warn" };
+      return { label: "Tersedia", cls: "badge-ok" };
+    }
+
+    function renderUnifiedStock() {
+      const summary = computeStockSummary();
+      document.getElementById("lastUpdateLabel").textContent = formatDateTimeLabel(state.updatedAt);
+
+      let totalSisa = 0, totalMasuk = 0, totalKeluar = 0, totalRusak = 0;
+      ITEMS.forEach((item) => {
+        const s = summary[item];
+        totalSisa += s.sisa;
+        totalMasuk += s.masukBaru + s.masukRetur;
+        totalKeluar += s.keluarKaryawan;
+        totalRusak += s.keluarRusak;
+      });
+
+      document.getElementById("globalSummary").innerHTML = `
+        <div class="kpi-box"><div class="kpi-label">Total Sisa Layak Pakai</div><div class="kpi-value">${totalSisa.toLocaleString("id-ID")} pcs</div></div>
+        <div class="kpi-box"><div class="kpi-label">Total Masuk (Baru + Retur)</div><div class="kpi-value">${totalMasuk.toLocaleString("id-ID")} pcs</div></div>
+        <div class="kpi-box"><div class="kpi-label">Total Diambil Karyawan</div><div class="kpi-value">${totalKeluar.toLocaleString("id-ID")} pcs</div></div>
+        <div class="kpi-box"><div class="kpi-label">Total Rusak / Reject</div><div class="kpi-value">${totalRusak.toLocaleString("id-ID")} pcs</div></div>
+      `;
+
+      document.getElementById("productStockGrid").innerHTML = ITEMS.map((item) => {
+        const s = summary[item];
+        const minVal = Number(state.minStock[item] || 0);
+        const st = getStockStatus(s.sisa, minVal);
+        const safeId = item.toLowerCase().replace(/[^a-z0-9]/g, "_");
+        return `
+          <div class="item-card">
+            <div class="item-card-top">
+              <div>
+                <div class="item-name">${item}</div>
+                <div class="sisa-big">${s.sisa.toLocaleString("id-ID")} <span class="sisa-unit">pcs tersisa</span></div>
+              </div>
+              <span class="badge ${st.cls}">${st.label}</span>
+            </div>
+            <div class="mini-stats">
+              <div><span>Stok Awal</span><strong>${s.opening.toLocaleString("id-ID")}</strong></div>
+              <div><span>Masuk Baru</span><strong>+${s.masukBaru.toLocaleString("id-ID")}</strong></div>
+              <div><span>Retur/Balikan</span><strong>+${s.masukRetur.toLocaleString("id-ID")}</strong></div>
+              <div><span>Keluar Karyawan</span><strong>-${s.keluarKaryawan.toLocaleString("id-ID")}</strong></div>
+              <div><span>Rusak/Reject</span><strong>-${s.keluarRusak.toLocaleString("id-ID")}</strong></div>
+              <div><span>Total Mutasi</span><strong>${(s.masukBaru + s.masukRetur - s.keluarKaryawan - s.keluarRusak).toLocaleString("id-ID")}</strong></div>
+            </div>
+            <div class="min-row">
+              <label for="min_${safeId}">Batas Minimum:</label>
+              <input type="number" id="min_${safeId}" min="0" step="1" value="${minVal}" data-item="${item}" class="min-input" />
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".min-input").forEach((inp) => {
+        inp.addEventListener("change", async (e) => {
+          const item = e.target.getAttribute("data-item");
+          const val = Math.max(0, parseInt(e.target.value || "0", 10));
+          e.target.value = val;
+          state.minStock[item] = val;
+          saveStateLocal(true);
+          renderUnifiedStock();
+          await pushToSheets("updateMinStock", { item, minStock: val });
+        });
+      });
+
+      document.getElementById("unifiedTableBody").innerHTML = ITEMS.map((item) => {
+        const s = summary[item];
+        const minVal = Number(state.minStock[item] || 0);
+        const st = getStockStatus(s.sisa, minVal);
+        return `
+          <tr>
+            <td><strong>${item}</strong></td>
+            <td class="num">${s.opening.toLocaleString("id-ID")}</td>
+            <td class="num">${s.masukBaru.toLocaleString("id-ID")}</td>
+            <td class="num">${s.masukRetur.toLocaleString("id-ID")}</td>
+            <td class="num">${s.keluarKaryawan.toLocaleString("id-ID")}</td>
+            <td class="num">${s.keluarRusak.toLocaleString("id-ID")}</td>
+            <td class="num"><strong>${s.sisa.toLocaleString("id-ID")}</strong></td>
+            <td><span class="badge ${st.cls}">${st.label}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function getFilteredMutations() {
+      const fromVal = document.getElementById("filterFrom").value;
+      const toVal = document.getElementById("filterTo").value;
+      const staffVal = document.getElementById("filterStaff").value;
+      const typeVal = document.getElementById("filterType").value;
+      const itemVal = document.getElementById("filterItem").value;
+
+      return state.mutations.filter((m) => {
+        if (fromVal && m.date < fromVal) return false;
+        if (toVal && m.date > toVal) return false;
+        if (staffVal && m.staff !== staffVal) return false;
+        if (typeVal && m.type !== typeVal) return false;
+        if (itemVal && m.item !== itemVal) return false;
+        return true;
+      });
+    }
+
+    function renderStaffOptions() {
+      const namesSet = new Set(state.staffList);
+      state.mutations.forEach((m) => { if (m.staff) namesSet.add(m.staff); });
+      state.opnames.forEach((o) => { if (o.staff) namesSet.add(o.staff); });
+      const names = Array.from(namesSet).sort((a, b) => a.localeCompare(b, "id"));
+
+      document.getElementById("staffDatalist").innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+
+      const filterStaffEl = document.getElementById("filterStaff");
+      const prevSelected = filterStaffEl.value;
+      filterStaffEl.innerHTML = `<option value="">Semua Karyawan</option>` + names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if (names.includes(prevSelected)) filterStaffEl.value = prevSelected;
+
+      const chipsEl = document.getElementById("quickStaffChips");
+      if (names.length === 0) {
+        chipsEl.innerHTML = "";
+      } else {
+        chipsEl.innerHTML =
+          `<span style="font-size:0.76rem;color:var(--muted);align-self:center;">Karyawan tercatat:</span>` +
+          names.map((n) => `<button type="button" class="chip" data-staff="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join("");
+        chipsEl.querySelectorAll(".chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("mutStaff").value = btn.getAttribute("data-staff");
+          });
+        });
+      }
+    }
+
+    function renderStaffSummary() {
+      const filtered = getFilteredMutations().filter((m) => m.type === "KELUAR_KARYAWAN");
+      const map = {};
+      filtered.forEach((m) => {
+        const name = m.staff || "-";
+        if (!map[name]) map[name] = { "Dimsum Ori": 0, "Dimsum Goreng": 0, "Risol": 0, total: 0 };
+        const qty = Number(m.qty || 0);
+        if (map[name][m.item] !== undefined) map[name][m.item] += qty;
+        map[name].total += qty;
+      });
+
+      const rows = Object.entries(map).sort((a, b) => b[1].total - a[1].total);
+      const tbody = document.getElementById("staffSummaryBody");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada catatan pengambilan karyawan (0).</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(([name, d]) => `
+        <tr>
+          <td><strong>${escapeHtml(name)}</strong></td>
+          <td class="num">${d["Dimsum Ori"].toLocaleString("id-ID")}</td>
+          <td class="num">${d["Dimsum Goreng"].toLocaleString("id-ID")}</td>
+          <td class="num">${d["Risol"].toLocaleString("id-ID")}</td>
+          <td class="num"><strong>${d.total.toLocaleString("id-ID")}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const list = getFilteredMutations().slice().sort((a, b) => {
+        const keyA = `${a.date}T${a.time || "00:00"}_${a.createdAt || ""}`;
+        const keyB = `${b.date}T${b.time || "00:00"}_${b.createdAt || ""}`;
+        return keyB.localeCompare(keyA);
+      });
+
+      const tbody = document.getElementById("historyTableBody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Belum ada data keluar-masuk barang (0).</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((m) => {
+        const meta = TYPE_META[m.type] || { label: m.type, sign: 0, badge: "badge-info" };
+        const signPrefix = meta.sign > 0 ? "+" : meta.sign < 0 ? "-" : "";
+        return `
+          <tr>
+            <td>${escapeHtml(m.date)}</td>
+            <td><strong>${escapeHtml(m.time || "-")}</strong></td>
+            <td>${escapeHtml(m.staff || "-")}</td>
+            <td><span class="badge ${meta.badge}">${escapeHtml(meta.label)}</span></td>
+            <td>${escapeHtml(m.item)}</td>
+            <td class="num"><strong>${signPrefix}${Number(m.qty).toLocaleString("id-ID")}</strong></td>
+            <td class="note-text" title="${escapeHtml(m.note || "")}">${escapeHtml(m.note || "-")}</td>
+            <td class="num">
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteMutation('${m.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderOpnames() {
+      const tbody = document.getElementById("opnameTableBody");
+      if (state.opnames.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada catatan opname stok (0).</td></tr>`;
+        return;
+      }
+
+      const sorted = state.opnames.slice().sort((a, b) => {
+        const keyA = `${a.date}T${a.time || "00:00"}_${a.createdAt || ""}`;
+        const keyB = `${b.date}T${b.time || "00:00"}_${a.createdAt || ""}`;
+        return keyB.localeCompare(keyA);
+      });
+
+      tbody.innerHTML = sorted.map((o) => {
+        const diff = Number(o.physical) - Number(o.systemQty);
+        const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+        const cls = diff === 0 ? "badge-ok" : "badge-warn";
+        return `
+          <tr>
+            <td>${escapeHtml(o.date)} ${escapeHtml(o.time || "")}</td>
+            <td>${escapeHtml(o.item)}</td>
+            <td class="num">${Number(o.systemQty).toLocaleString("id-ID")}</td>
+            <td class="num"><strong>${Number(o.physical).toLocaleString("id-ID")}</strong></td>
+            <td class="num"><span class="badge ${cls}">${diffStr}</span></td>
+            <td>${escapeHtml(o.staff || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function deleteMutation(id) {
+      state.mutations = state.mutations.filter((m) => m.id !== id);
+      saveStateLocal(true);
+      renderAll();
+      await pushToSheets("deleteMutation", { id });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function exportCsv() {
+      const headers = ["Tanggal", "Jam", "Karyawan", "Jenis Mutasi", "Item", "Jumlah", "Catatan"];
+      const rows = state.mutations.map((m) => {
+        const meta = TYPE_META[m.type] || { label: m.type };
+        return [m.date, m.time || "", m.staff || "", meta.label, m.item, m.qty, m.note || ""]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",");
+      });
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dimsum-prabu-gudang-${todayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderUnifiedStock();
+      renderStaffOptions();
+      renderStaffSummary();
+      renderHistory();
+      renderOpnames();
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("btnInstallApp");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    document.getElementById("mutDate").value = todayStr();
+    document.getElementById("mutTime").value = nowTimeStr();
+    document.getElementById("opDate").value = todayStr();
+    document.getElementById("opTime").value = nowTimeStr();
+    document.getElementById("apiUrlInput").value = getApiUrl();
+
+    document.getElementById("btnSaveApiUrl").addEventListener("click", async () => {
+      const val = document.getElementById("apiUrlInput").value.trim();
+      setApiUrl(val);
+      await pullFromSheets();
+    });
+
+    document.getElementById("btnSyncNow").addEventListener("click", async () => {
+      await pullFromSheets();
+    });
+
+    document.getElementById("mutationForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const date = document.getElementById("mutDate").value;
+      const time = document.getElementById("mutTime").value;
+      const staff = document.getElementById("mutStaff").value.trim();
+      const type = document.getElementById("mutType").value;
+      const item = document.getElementById("mutItem").value;
+      const qty = parseInt(document.getElementById("mutQty").value, 10);
+      const note = document.getElementById("mutNote").value.trim();
+
+      if (!date || !time || !staff || !qty || qty <= 0) return;
+      if (!state.staffList.includes(staff)) state.staffList.push(staff);
+
+      const newMut = {
+        id: "mut_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        date, time, staff, type, item, qty, note
+      };
+
+      state.mutations.push(newMut);
+      saveStateLocal(true);
+      document.getElementById("mutQty").value = "";
+      document.getElementById("mutNote").value = "";
+      document.getElementById("mutTime").value = nowTimeStr();
+      renderAll();
+      await pushToSheets("addMutation", newMut);
+    });
+
+    document.getElementById("opnameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const date = document.getElementById("opDate").value;
+      const time = document.getElementById("opTime").value;
+      const staff = document.getElementById("opStaff").value.trim();
+      const item = document.getElementById("opItem").value;
+      const physical = parseInt(document.getElementById("opPhysical").value, 10);
+
+      if (!date || !time || !staff || Number.isNaN(physical) || physical < 0) return;
+      if (!state.staffList.includes(staff)) state.staffList.push(staff);
+
+      const summary = computeStockSummary();
+      const systemQty = summary[item] ? summary[item].sisa : 0;
+      const newOp = {
+        id: "op_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        date, time, staff, item, systemQty, physical
+      };
+
+      state.opnames.push(newOp);
+      saveStateLocal(true);
+      document.getElementById("opPhysical").value = "";
+      document.getElementById("opTime").value = nowTimeStr();
+      renderAll();
+      await pushToSheets("addOpname", newOp);
+    });
+
+    ["filterFrom", "filterTo", "filterStaff", "filterType", "filterItem"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        renderHistory();
+        renderStaffSummary();
+      });
+    });
+
+    document.getElementById("btnClearFilter").addEventListener("click", () => {
+      ["filterFrom", "filterTo", "filterStaff", "filterType", "filterItem"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      renderHistory();
+      renderStaffSummary();
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    document.getElementById("btnResetAll").addEventListener("click", async () => {
+      const ok = confirm("Reset semua data stok, mutasi, dan opname kembali ke 0?");
+      if (!ok) return;
+      state = getZeroState();
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+      await pushToSheets("resetAll", {});
+    });
+
+    renderAll();
+    if (getApiUrl()) {
+      pullFromSheets();
+    }
+  </script>
+</body>
+</html>
